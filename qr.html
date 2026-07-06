@@ -1,0 +1,154 @@
+<title>やすらぎの音 — QRコード</title>
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<style>
+  :root {
+    --ink-0: #0f0818;
+    --ink-1: #1b1128;
+    --ink-2: #271a38;
+    --line: rgba(255, 255, 255, 0.09);
+    --text: #f4eefc;
+    --text-muted: #b7a7cf;
+    --text-faint: #8676a0;
+    --accent: #a9c1ff;
+    --accent-glow: #6f8fe0;
+    --font-display: "Hiragino Mincho ProN", "YuMincho", "Noto Serif JP", serif;
+    --font-body: "Hiragino Kaku Gothic ProN", "Yu Gothic", "Noto Sans JP", sans-serif;
+  }
+
+  * { box-sizing: border-box; }
+
+  html, body {
+    margin: 0;
+    height: 100%;
+    background: var(--ink-0);
+    color: var(--text);
+    font-family: var(--font-body);
+  }
+
+  body {
+    min-height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 40px 20px;
+  }
+
+  .card {
+    width: 100%;
+    max-width: 400px;
+    background: color-mix(in srgb, var(--ink-1) 92%, var(--accent) 3%);
+    border: 1px solid var(--line);
+    border-radius: 24px;
+    padding: 32px;
+    text-align: center;
+    box-shadow: 0 30px 80px -30px rgba(0, 0, 0, 0.6);
+  }
+
+  .eyebrow {
+    font-size: 0.7rem;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--text-faint);
+    margin: 0 0 8px;
+  }
+
+  h1 {
+    font-family: var(--font-display);
+    font-weight: 500;
+    font-size: 1.3rem;
+    margin: 0 0 22px;
+    text-wrap: balance;
+  }
+
+  .qr-frame {
+    background: #ffffff;
+    border-radius: 16px;
+    padding: 16px;
+    display: inline-block;
+    box-shadow: 0 0 0 1px var(--line), 0 20px 40px -20px var(--accent-glow);
+  }
+
+  .qr-frame img {
+    display: block;
+    width: 220px;
+    height: 220px;
+  }
+
+  .hint {
+    color: var(--text-muted);
+    font-size: 0.82rem;
+    line-height: 1.6;
+    margin: 20px 0 18px;
+  }
+
+  .link-row {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+  }
+
+  .link-box {
+    flex: 1;
+    min-width: 0;
+    text-align: left;
+    font-size: 0.72rem;
+    color: var(--text-muted);
+    background: var(--ink-2);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 9px 12px;
+    overflow-x: auto;
+    white-space: nowrap;
+    font-family: ui-monospace, "SFMono-Regular", Menlo, monospace;
+  }
+
+  .copy-btn {
+    appearance: none;
+    border: 1px solid var(--line);
+    background: linear-gradient(160deg, var(--accent), var(--accent-glow));
+    color: var(--ink-0);
+    font-weight: 700;
+    font-size: 0.78rem;
+    border-radius: 10px;
+    padding: 9px 14px;
+    cursor: pointer;
+    font-family: inherit;
+    white-space: nowrap;
+  }
+
+  .copy-btn:active { filter: brightness(0.95); }
+
+  .copied {
+    color: var(--accent);
+    font-size: 0.72rem;
+    margin-top: 10px;
+    height: 14px;
+  }
+</style>
+
+<main class="card">
+  <p class="eyebrow">Serenity Player</p>
+  <h1>スマホのカメラで読み取って試す</h1>
+  <div class="qr-frame">
+    <img src="data:image/png;base64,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" alt="Serenity Player を開くQRコード" />
+  </div>
+  <p class="hint">スマホのカメラをQRコードに向けると、どこからでもプレビューが開きます。<br />画像は長押しで保存すれば、他の場所にも貼り付けできます。</p>
+  <div class="link-row">
+    <div class="link-box" id="link-text">https://gappa5623-lab.github.io/ambient-player-preview/</div>
+    <button class="copy-btn" id="copy-btn">コピー</button>
+  </div>
+  <p class="copied" id="copied-msg"></p>
+</main>
+
+<script>
+  document.getElementById('copy-btn').addEventListener('click', function () {
+    var text = document.getElementById('link-text').textContent;
+    var msg = document.getElementById('copied-msg');
+    navigator.clipboard.writeText(text).then(function () {
+      msg.textContent = 'コピーしました';
+      setTimeout(function () { msg.textContent = ''; }, 2000);
+    }).catch(function () {
+      msg.textContent = 'コピーできませんでした。手動で選択してください。';
+    });
+  });
+</script>
