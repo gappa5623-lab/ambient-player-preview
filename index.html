@@ -1,0 +1,707 @@
+<title>やすらぎの音 — Serenity Player</title>
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<style>
+  :root {
+    --ink-0: #0f0818;
+    --ink-1: #1b1128;
+    --ink-2: #271a38;
+    --line: rgba(255, 255, 255, 0.09);
+    --text: #f4eefc;
+    --text-muted: #b7a7cf;
+    --text-faint: #8676a0;
+
+    --calm: #a9c1ff;
+    --calm-glow: #6f8fe0;
+    --warm: #ff9db0;
+    --warm-glow: #e0587c;
+
+    --accent: var(--calm);
+    --accent-glow: var(--calm-glow);
+
+    --font-display: "Hiragino Mincho ProN", "YuMincho", "Noto Serif JP", serif;
+    --font-body: "Hiragino Kaku Gothic ProN", "Yu Gothic", "Noto Sans JP", sans-serif;
+
+    --breath-cycle: 5s;
+  }
+
+  :root[data-mood="warm"] {
+    --accent: var(--warm);
+    --accent-glow: var(--warm-glow);
+    --breath-cycle: 1.4s;
+  }
+
+  * { box-sizing: border-box; }
+
+  html, body {
+    margin: 0;
+    height: 100%;
+    background: var(--ink-0);
+    color: var(--text);
+    font-family: var(--font-body);
+    overflow-x: hidden;
+  }
+
+  body {
+    min-height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 40px 20px;
+    position: relative;
+  }
+
+  .grain {
+    position: fixed;
+    inset: 0;
+    opacity: 0.05;
+    mix-blend-mode: overlay;
+    pointer-events: none;
+  }
+
+  .glow {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 0;
+    background:
+      radial-gradient(circle at 22% 20%, color-mix(in srgb, var(--accent) 20%, transparent), transparent 42%),
+      radial-gradient(circle at 82% 78%, color-mix(in srgb, var(--accent-glow) 16%, transparent), transparent 48%);
+    transition: background 1.4s ease;
+    animation: drift 14s ease-in-out infinite;
+  }
+
+  @keyframes drift {
+    0%, 100% { opacity: 0.75; }
+    50% { opacity: 1; }
+  }
+
+  .card {
+    position: relative;
+    z-index: 1;
+    width: 100%;
+    max-width: 440px;
+    background: color-mix(in srgb, var(--ink-1) 92%, var(--accent) 3%);
+    border: 1px solid var(--line);
+    border-radius: 28px;
+    padding: 36px 32px 32px;
+    backdrop-filter: blur(6px);
+    box-shadow: 0 30px 80px -30px rgba(0, 0, 0, 0.6), 0 0 0 1px rgba(255, 255, 255, 0.02) inset;
+  }
+
+  .eyebrow {
+    font-size: 0.72rem;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--text-faint);
+    text-align: center;
+    margin: 0 0 6px;
+  }
+
+  h1 {
+    font-family: var(--font-display);
+    font-weight: 500;
+    font-size: clamp(1.4rem, 4vw, 1.7rem);
+    text-align: center;
+    margin: 0 0 28px;
+    color: var(--text);
+    text-wrap: balance;
+    letter-spacing: 0.02em;
+  }
+
+  .scenes {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-bottom: 30px;
+  }
+
+  .scene {
+    appearance: none;
+    border: 1px solid var(--line);
+    background: var(--ink-2);
+    color: var(--text);
+    border-radius: 18px;
+    padding: 16px 14px;
+    text-align: left;
+    cursor: pointer;
+    font-family: inherit;
+    transition: border-color 0.25s ease, transform 0.2s ease, box-shadow 0.25s ease;
+  }
+
+  .scene:hover { transform: translateY(-1px); }
+
+  .scene[aria-pressed="true"] {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 1px var(--accent), 0 12px 30px -14px var(--accent-glow);
+  }
+
+  .scene-name {
+    font-family: var(--font-display);
+    font-size: 1.05rem;
+    display: block;
+    margin-bottom: 4px;
+  }
+
+  .scene-desc {
+    font-size: 0.74rem;
+    line-height: 1.5;
+    color: var(--text-muted);
+    display: block;
+  }
+
+  .transport {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    margin-bottom: 30px;
+  }
+
+  .elapsed {
+    font-variant-numeric: tabular-nums;
+    color: var(--text-muted);
+    font-size: 0.85rem;
+    margin-bottom: 18px;
+    letter-spacing: 0.04em;
+  }
+
+  .blob-wrap {
+    position: relative;
+    width: 128px;
+    height: 128px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .blob-ring {
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    background: color-mix(in srgb, var(--accent) 30%, transparent);
+    filter: blur(18px);
+    animation: breathe var(--breath-cycle) ease-in-out infinite;
+  }
+
+  @keyframes breathe {
+    0%, 100% { transform: scale(0.86); opacity: 0.55; }
+    50% { transform: scale(1.08); opacity: 0.95; }
+  }
+
+  .play-btn {
+    position: relative;
+    width: 96px;
+    height: 96px;
+    border: none;
+    cursor: pointer;
+    color: var(--ink-0);
+    background: linear-gradient(160deg, var(--accent), var(--accent-glow));
+    font-family: var(--font-body);
+    font-size: 0.82rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    border-radius: 42% 58% 65% 35% / 45% 45% 55% 55%;
+    animation: morph 7s ease-in-out infinite;
+    box-shadow: 0 18px 40px -16px var(--accent-glow);
+    transition: filter 0.2s ease;
+  }
+
+  .play-btn:hover { filter: brightness(1.06); }
+  .play-btn:active { filter: brightness(0.95); }
+
+  .play-btn:focus-visible {
+    outline: 2px solid var(--text);
+    outline-offset: 4px;
+  }
+
+  @keyframes morph {
+    0%, 100% { border-radius: 42% 58% 65% 35% / 45% 45% 55% 55%; }
+    50% { border-radius: 58% 42% 40% 60% / 55% 60% 40% 45%; }
+  }
+
+  .mixer { margin-bottom: 8px; }
+
+  .layer-row {
+    margin-bottom: 18px;
+  }
+
+  .layer-row:last-child { margin-bottom: 0; }
+
+  .layer-label {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.76rem;
+    color: var(--text-muted);
+    margin-bottom: 6px;
+  }
+
+  .layer-label span:last-child {
+    font-variant-numeric: tabular-nums;
+    color: var(--text-faint);
+  }
+
+  input[type="range"] {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 100%;
+    height: 4px;
+    border-radius: 999px;
+    background: var(--line);
+    outline: none;
+  }
+
+  input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    background: var(--accent);
+    box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 25%, transparent);
+    cursor: pointer;
+  }
+
+  input[type="range"]::-moz-range-thumb {
+    width: 16px;
+    height: 16px;
+    border: none;
+    border-radius: 50%;
+    background: var(--accent);
+    box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 25%, transparent);
+    cursor: pointer;
+  }
+
+  .divider {
+    height: 1px;
+    background: var(--line);
+    margin: 26px 0 20px;
+  }
+
+  .timer-title {
+    font-size: 0.72rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--text-faint);
+    margin: 0 0 12px;
+  }
+
+  .timer-options {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .timer-chip {
+    appearance: none;
+    border: 1px solid var(--line);
+    background: transparent;
+    color: var(--text-muted);
+    border-radius: 999px;
+    padding: 7px 15px;
+    font-size: 0.78rem;
+    cursor: pointer;
+    font-family: inherit;
+    transition: border-color 0.2s ease, color 0.2s ease;
+  }
+
+  .timer-chip:hover { border-color: var(--accent); color: var(--text); }
+
+  .timer-active {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .timer-remaining {
+    font-variant-numeric: tabular-nums;
+    font-size: 0.95rem;
+    color: var(--text);
+  }
+
+  .timer-cancel {
+    appearance: none;
+    border: 1px solid var(--line);
+    background: var(--ink-2);
+    color: var(--text-muted);
+    border-radius: 999px;
+    padding: 6px 14px;
+    font-size: 0.76rem;
+    cursor: pointer;
+    font-family: inherit;
+  }
+
+  .hint {
+    text-align: center;
+    color: var(--text-faint);
+    font-size: 0.7rem;
+    margin-top: 22px;
+    line-height: 1.6;
+  }
+
+  [hidden] { display: none !important; }
+
+  @media (prefers-reduced-motion: reduce) {
+    .glow, .blob-ring, .play-btn { animation: none; }
+  }
+</style>
+
+<svg class="grain" width="100%" height="100%">
+  <filter id="grain-filter">
+    <feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="2" stitchTiles="stitch"></feTurbulence>
+  </filter>
+  <rect width="100%" height="100%" filter="url(#grain-filter)"></rect>
+</svg>
+<div class="glow" id="glow"></div>
+
+<main class="card">
+  <p class="eyebrow">Serenity Player · プレビュー</p>
+  <h1 id="scene-title">安心 — 穏やかな安らぎのシーン</h1>
+
+  <div class="scenes" id="scenes" role="group" aria-label="シーンを選ぶ">
+    <button class="scene" data-preset="anshin" aria-pressed="true">
+      <span class="scene-name">安心</span>
+      <span class="scene-desc">BGMと呼吸音だけの、静かな安らぎ</span>
+    </button>
+    <button class="scene" data-preset="koyou" aria-pressed="false">
+      <span class="scene-name">高揚</span>
+      <span class="scene-desc">鼓動と速い呼吸を重ねた高まり</span>
+    </button>
+  </div>
+
+  <div class="transport">
+    <p class="elapsed" id="elapsed">0:00</p>
+    <div class="blob-wrap">
+      <div class="blob-ring" id="blob-ring" hidden></div>
+      <button class="play-btn" id="play-btn" aria-pressed="false">再生</button>
+    </div>
+  </div>
+
+  <div class="mixer" id="mixer"></div>
+
+  <div class="divider"></div>
+
+  <p class="timer-title">スリープタイマー</p>
+  <div id="timer-idle" class="timer-options">
+    <button class="timer-chip" data-minutes="15">15分</button>
+    <button class="timer-chip" data-minutes="30">30分</button>
+    <button class="timer-chip" data-minutes="45">45分</button>
+    <button class="timer-chip" data-minutes="60">60分</button>
+  </div>
+  <div id="timer-active" class="timer-active" hidden>
+    <span class="timer-remaining" id="timer-remaining">0:00</span>
+    <button class="timer-cancel" id="timer-cancel">解除</button>
+  </div>
+
+  <p class="hint">音はすべてブラウザ内でリアルタイム合成しています。<br />実機ではAI生成音源に差し替え可能です。</p>
+</main>
+
+<script>
+(function () {
+  "use strict";
+
+  var PRESETS = {
+    anshin: {
+      name: "安心",
+      title: "安心 — 穏やかな安らぎのシーン",
+      mood: "calm",
+      layers: [
+        { id: "bgm", label: "アンビエントBGM", type: "pad", freqs: [196.0, 246.94, 293.66], defaultVolume: 0.6 },
+        { id: "breath", label: "呼吸音", type: "breath", breathsPerMinute: 8, defaultVolume: 0.35 }
+      ]
+    },
+    koyou: {
+      name: "高揚",
+      title: "高揚 — 鼓動と呼吸が重なるシーン",
+      mood: "warm",
+      layers: [
+        { id: "bgm", label: "アンビエントBGM", type: "pad", freqs: [220.0, 277.18, 329.63], defaultVolume: 0.5 },
+        { id: "heartbeat", label: "鼓動", type: "heartbeat", bpm: 96, defaultVolume: 0.55 },
+        { id: "breath", label: "呼吸音", type: "breath", breathsPerMinute: 20, defaultVolume: 0.4 }
+      ]
+    }
+  };
+
+  var els = {
+    root: document.documentElement,
+    glow: document.getElementById("glow"),
+    title: document.getElementById("scene-title"),
+    scenes: document.getElementById("scenes"),
+    playBtn: document.getElementById("play-btn"),
+    blobRing: document.getElementById("blob-ring"),
+    elapsed: document.getElementById("elapsed"),
+    mixer: document.getElementById("mixer"),
+    timerIdle: document.getElementById("timer-idle"),
+    timerActive: document.getElementById("timer-active"),
+    timerRemaining: document.getElementById("timer-remaining"),
+    timerCancel: document.getElementById("timer-cancel")
+  };
+
+  var ctx = null;
+  var masterGain = null;
+  var noiseBuffer = null;
+  var currentPresetId = "anshin";
+  var activeLayers = [];
+  var heartbeatHandle = null;
+  var isPlaying = false;
+  var elapsedSec = 0;
+  var elapsedHandle = null;
+  var sleepTimerHandle = null;
+  var sleepRemaining = 0;
+  var sleepFadeLead = 0;
+
+  function fmt(totalSec) {
+    var m = Math.floor(totalSec / 60);
+    var s = Math.floor(totalSec % 60);
+    return m + ":" + (s < 10 ? "0" : "") + s;
+  }
+
+  function ensureContext() {
+    if (!ctx) {
+      ctx = new (window.AudioContext || window.webkitAudioContext)();
+      masterGain = ctx.createGain();
+      masterGain.gain.value = 1;
+      masterGain.connect(ctx.destination);
+
+      var noiseLen = ctx.sampleRate * 2;
+      noiseBuffer = ctx.createBuffer(1, noiseLen, ctx.sampleRate);
+      var data = noiseBuffer.getChannelData(0);
+      for (var i = 0; i < noiseLen; i++) data[i] = Math.random() * 2 - 1;
+    }
+    if (ctx.state === "suspended") ctx.resume();
+  }
+
+  function buildLayer(def) {
+    var gainNode = ctx.createGain();
+    gainNode.gain.value = def.defaultVolume;
+    gainNode.connect(masterGain);
+    var stop = function () {};
+
+    if (def.type === "pad") {
+      var oscs = def.freqs.map(function (f) {
+        var osc = ctx.createOscillator();
+        osc.type = "sine";
+        osc.frequency.value = f;
+        var oscGain = ctx.createGain();
+        oscGain.gain.value = 1 / def.freqs.length;
+        osc.connect(oscGain);
+        oscGain.connect(gainNode);
+        osc.start();
+        return osc;
+      });
+      stop = function () { oscs.forEach(function (o) { try { o.stop(); } catch (e) {} }); };
+    }
+
+    if (def.type === "breath") {
+      var source = ctx.createBufferSource();
+      source.buffer = noiseBuffer;
+      source.loop = true;
+      var filter = ctx.createBiquadFilter();
+      filter.type = "lowpass";
+      filter.frequency.value = 900;
+      filter.Q.value = 0.3;
+
+      var envelopeGain = ctx.createGain();
+      var freq = def.breathsPerMinute / 60;
+      envelopeGain.gain.value = 0.5;
+      var lfo = ctx.createOscillator();
+      lfo.type = "sine";
+      lfo.frequency.value = freq;
+      var lfoDepth = ctx.createGain();
+      lfoDepth.gain.value = 0.5;
+      lfo.connect(lfoDepth);
+      lfoDepth.connect(envelopeGain.gain);
+      lfo.start();
+
+      source.connect(filter);
+      filter.connect(envelopeGain);
+      envelopeGain.connect(gainNode);
+      source.start();
+      stop = function () {
+        try { source.stop(); } catch (e) {}
+        try { lfo.stop(); } catch (e) {}
+      };
+    }
+
+    if (def.type === "heartbeat") {
+      var beatInterval = 60 / def.bpm;
+      var nextBeatTime = ctx.currentTime + 0.05;
+      function playThump(time, freq, decay, peak) {
+        var osc = ctx.createOscillator();
+        osc.type = "sine";
+        osc.frequency.value = freq;
+        var g = ctx.createGain();
+        g.gain.setValueAtTime(0.0001, time);
+        g.gain.exponentialRampToValueAtTime(peak, time + 0.008);
+        g.gain.exponentialRampToValueAtTime(0.0001, time + decay);
+        osc.connect(g);
+        g.connect(gainNode);
+        osc.start(time);
+        osc.stop(time + decay + 0.05);
+      }
+      var schedulerId = setInterval(function () {
+        while (nextBeatTime < ctx.currentTime + 0.15) {
+          playThump(nextBeatTime, 55, 0.22, 0.9);
+          playThump(nextBeatTime + 0.12, 48, 0.18, 0.55);
+          nextBeatTime += beatInterval;
+        }
+      }, 25);
+      stop = function () { clearInterval(schedulerId); };
+    }
+
+    return { id: def.id, gainNode: gainNode, stop: stop };
+  }
+
+  function stopAllLayers() {
+    activeLayers.forEach(function (l) { l.stop(); });
+    activeLayers = [];
+  }
+
+  function renderMixer(preset) {
+    els.mixer.innerHTML = "";
+    preset.layers.forEach(function (def) {
+      var row = document.createElement("div");
+      row.className = "layer-row";
+
+      var label = document.createElement("div");
+      label.className = "layer-label";
+      var name = document.createElement("span");
+      name.textContent = def.label;
+      var val = document.createElement("span");
+      val.textContent = Math.round(def.defaultVolume * 100) + "%";
+      val.id = "val-" + def.id;
+      label.appendChild(name);
+      label.appendChild(val);
+
+      var input = document.createElement("input");
+      input.type = "range";
+      input.min = "0";
+      input.max = "1";
+      input.step = "0.01";
+      input.value = String(def.defaultVolume);
+      input.setAttribute("aria-label", def.label + "の音量");
+      input.addEventListener("input", function () {
+        var v = parseFloat(input.value);
+        document.getElementById("val-" + def.id).textContent = Math.round(v * 100) + "%";
+        var layer = activeLayers.filter(function (l) { return l.id === def.id; })[0];
+        if (layer) layer.gainNode.gain.setTargetAtTime(v, ctx.currentTime, 0.05);
+      });
+
+      row.appendChild(label);
+      row.appendChild(input);
+      els.mixer.appendChild(row);
+    });
+  }
+
+  function loadPreset(id, opts) {
+    opts = opts || {};
+    var wasPlaying = isPlaying;
+    var preset = PRESETS[id];
+    currentPresetId = id;
+
+    els.root.setAttribute("data-mood", preset.mood);
+    els.title.textContent = preset.title;
+    Array.prototype.forEach.call(els.scenes.querySelectorAll(".scene"), function (btn) {
+      btn.setAttribute("aria-pressed", String(btn.dataset.preset === id));
+    });
+    renderMixer(preset);
+
+    if (ctx) {
+      stopAllLayers();
+      if (wasPlaying || opts.autoplay) {
+        activeLayers = preset.layers.map(buildLayer);
+      }
+    }
+    if (!wasPlaying && !opts.autoplay) {
+      setPlaying(false);
+    }
+  }
+
+  function setPlaying(playing) {
+    isPlaying = playing;
+    els.playBtn.textContent = playing ? "一時停止" : "再生";
+    els.playBtn.setAttribute("aria-pressed", String(playing));
+    els.blobRing.hidden = !playing;
+    if (playing) {
+      elapsedHandle = setInterval(function () {
+        elapsedSec += 1;
+        els.elapsed.textContent = fmt(elapsedSec);
+      }, 1000);
+    } else if (elapsedHandle) {
+      clearInterval(elapsedHandle);
+      elapsedHandle = null;
+    }
+  }
+
+  function togglePlay() {
+    ensureContext();
+    if (isPlaying) {
+      stopAllLayers();
+      setPlaying(false);
+    } else {
+      masterGain.gain.cancelScheduledValues(ctx.currentTime);
+      masterGain.gain.setValueAtTime(1, ctx.currentTime);
+      activeLayers = PRESETS[currentPresetId].layers.map(buildLayer);
+      setPlaying(true);
+    }
+  }
+
+  function startSleepTimer(minutes) {
+    ensureContext();
+    if (sleepTimerHandle) clearInterval(sleepTimerHandle);
+    sleepRemaining = minutes * 60;
+    sleepFadeLead = Math.min(30, sleepRemaining);
+    els.timerIdle.hidden = true;
+    els.timerActive.hidden = false;
+    els.timerRemaining.textContent = fmt(sleepRemaining);
+
+    sleepTimerHandle = setInterval(function () {
+      sleepRemaining -= 1;
+      if (sleepRemaining === sleepFadeLead && isPlaying) {
+        masterGain.gain.cancelScheduledValues(ctx.currentTime);
+        masterGain.gain.setValueAtTime(masterGain.gain.value, ctx.currentTime);
+        masterGain.gain.linearRampToValueAtTime(0.0001, ctx.currentTime + sleepFadeLead);
+      }
+      if (sleepRemaining <= 0) {
+        clearInterval(sleepTimerHandle);
+        sleepTimerHandle = null;
+        stopAllLayers();
+        setPlaying(false);
+        els.timerIdle.hidden = false;
+        els.timerActive.hidden = true;
+        return;
+      }
+      els.timerRemaining.textContent = fmt(sleepRemaining);
+    }, 1000);
+  }
+
+  function cancelSleepTimer() {
+    if (sleepTimerHandle) { clearInterval(sleepTimerHandle); sleepTimerHandle = null; }
+    els.timerIdle.hidden = false;
+    els.timerActive.hidden = true;
+    if (ctx) {
+      masterGain.gain.cancelScheduledValues(ctx.currentTime);
+      masterGain.gain.setValueAtTime(1, ctx.currentTime);
+    }
+  }
+
+  els.scenes.addEventListener("click", function (e) {
+    var btn = e.target.closest(".scene");
+    if (!btn) return;
+    var id = btn.dataset.preset;
+    if (id === currentPresetId) return;
+    elapsedSec = 0;
+    els.elapsed.textContent = fmt(0);
+    loadPreset(id);
+  });
+
+  els.playBtn.addEventListener("click", togglePlay);
+
+  els.timerIdle.addEventListener("click", function (e) {
+    var btn = e.target.closest(".timer-chip");
+    if (!btn) return;
+    startSleepTimer(parseInt(btn.dataset.minutes, 10));
+  });
+
+  els.timerCancel.addEventListener("click", cancelSleepTimer);
+
+  renderMixer(PRESETS[currentPresetId]);
+})();
+</script>
